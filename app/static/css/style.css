@@ -1,0 +1,182 @@
+/* ──────────────────────────────────────────────────────────────────────
+   ETrader AutoTrader dashboard — dark theme, monospace for numbers.
+   Minimal: no framework, no resets beyond what the layout needs.
+   ────────────────────────────────────────────────────────────────────── */
+:root {
+  --bg:          #0c0e12;
+  --bg-card:    #161a22;
+  --bg-elev:    #1f2530;
+  --fg:          #e6e9ef;
+  --fg-muted:   #8a92a3;
+  --border:     #2a3140;
+  --accent:     #4fb3ff;
+  --pos:         #4caf6a;
+  --neg:         #e25c5c;
+  --warn:        #f3b441;
+  --danger:     #ff4d4d;
+  --safe:        #2a6b3d;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+main {
+  padding: 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+}
+
+/* ── Mode banner ────────────────────────────────────────────────────── */
+.banner {
+  text-align: center;
+  padding: 10px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.banner-safe   { background: var(--safe);   color: #d8f3df; }
+.banner-danger {
+  background: var(--danger);
+  color: #fff;
+  animation: pulse-danger 1.4s infinite;
+}
+.killswitch-tripped {
+  color: #fff;
+  background: #b00000;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+@keyframes pulse-danger {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.5); }
+  50%      { box-shadow: 0 0 0 8px rgba(255, 77, 77, 0); }
+}
+
+/* ── Grid + cards ───────────────────────────────────────────────────── */
+.grid {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+}
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.card h2 .small { font-weight: normal; }
+
+/* ── Tables ─────────────────────────────────────────────────────────── */
+table.kv,
+table.wide {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+table.kv td {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+}
+table.kv td:first-child { color: var(--fg-muted); }
+
+table.wide th,
+table.wide td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+table.wide th {
+  font-size: 12px;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+table.wide tbody tr:hover { background: var(--bg-elev); }
+
+.num {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  font-size: 13px;
+  text-align: right;
+}
+table.kv .num { text-align: right; }
+
+/* ── Side & status pills ────────────────────────────────────────────── */
+.side-long   { color: var(--pos); font-weight: 600; }
+.side-short  { color: var(--warn); font-weight: 600; }
+.pos         { color: var(--pos); }
+.neg         { color: var(--neg); }
+
+.status-pending,
+.status-submitted    { color: var(--accent); }
+.status-filled       { color: var(--warn); font-weight: 600; }
+.status-closed       { color: var(--pos); }
+.status-shadow_blocked { color: var(--fg-muted); }
+.status-cancelled    { color: var(--fg-muted); }
+.status-rejected,
+.status-error        { color: var(--neg); font-weight: 600; }
+
+/* ── Utility ────────────────────────────────────────────────────────── */
+.muted  { color: var(--fg-muted); }
+.center { text-align: center; }
+.small  { font-size: 12px; }
+code {
+  background: var(--bg-elev);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+/* ── HTMX tick indicator ────────────────────────────────────────────── */
+#tick-indicator {
+  color: var(--accent);
+  display: inline-block;
+  width: 8px;
+}
+.htmx-request #tick-indicator {
+  animation: tick-blink 0.4s ease-out;
+}
+@keyframes tick-blink {
+  0%   { opacity: 0.3; transform: scale(0.8); }
+  50%  { opacity: 1;   transform: scale(1.2); }
+  100% { opacity: 0.8; transform: scale(1); }
+}

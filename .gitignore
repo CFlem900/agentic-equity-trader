@@ -1,0 +1,52 @@
+# Secrets — NEVER commit
+.env
+.env.local
+.env.*.local
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python build / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# SQLite (in case of fallback to local dev DB)
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# ── Public-release additions (2026-07-30 sanitization) ──────────────
+*.parquet
+*.joblib
+server_log*.txt
+log*.txt
+logfile.txt
+node_modules/
+dist/
+build/
+*.bak
+*.tmp
+*.patch
+*cookie*
+*.pem
+*.pfx
+*.p12
+*.key

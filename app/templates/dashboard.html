@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ETrader AutoTrader</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
+</head>
+<body>
+  <header class="top-bar">
+    <div>
+      <strong>ETrader AutoTrader</strong>
+      <span class="muted">·  forensic audit dashboard</span>
+    </div>
+    <div class="muted">
+      <span id="tick-indicator">●</span>
+      auto-refresh 5s
+    </div>
+  </header>
+
+  <main
+    id="dashboard-body"
+    hx-get="/partials/dashboard"
+    hx-trigger="load, every 5s"
+    hx-swap="innerHTML">
+    <p class="muted center">Loading…</p>
+  </main>
+
+  <footer class="muted center small">
+    Read-only view of the <code>trades</code> table.
+    Trading writes happen in the background loop; this UI does not mutate state.
+  </footer>
+</body>
+</html>

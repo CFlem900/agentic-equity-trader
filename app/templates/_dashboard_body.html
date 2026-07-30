@@ -1,0 +1,218 @@
+{# ─────────────────────────────────────────────────────────────────── #}
+{# Mode banner — fail-closed visibility of sandbox/live × shadow/real  #}
+{# ─────────────────────────────────────────────────────────────────── #}
+{% set is_live  = settings.LIVE_TRADING_ENABLED %}
+{% set is_prod  = not settings.IS_SANDBOX_MODE %}
+{% set danger   = is_live or is_prod %}
+
+<div class="banner {{ 'banner-danger' if danger else 'banner-safe' }}">
+  <strong>{{ 'PRODUCTION' if is_prod else 'SANDBOX' }}</strong>
+  ·
+  <strong>{{ 'LIVE' if is_live else 'SHADOW' }}</strong>
+  {% if killswitch_engaged %}
+    · <strong class="killswitch-tripped">KILLSWITCH ENGAGED</strong>
+  {% endif %}
+</div>
+
+{# ─────────────────────────────────────────────────────────────────── #}
+{# Top row: drawdown state + status counts                             #}
+{# ─────────────────────────────────────────────────────────────────── #}
+<section class="grid grid-2">
+  <article class="card">
+    <h2>Drawdown</h2>
+    <table class="kv">
+      <tr><td>Peak equity</td><td class="num">${{ '{:,.2f}'.format(drawdown_state.peak_equity_usd) }}</td></tr>
+      <tr><td>Last equity</td><td class="num">${{ '{:,.2f}'.format(drawdown_state.last_equity_usd) }}</td></tr>
+      {% set peak = drawdown_state.peak_equity_usd %}
+      {% set last = drawdown_state.last_equity_usd %}
+      {% if peak and peak > 0 %}
+        {% set dd_pct = ((peak - last) / peak) * 100 %}
+        <tr><td>Drawdown</td><td class="num">{{ '{:.2f}'.format(dd_pct) }}%</td></tr>
+      {% else %}
+        <tr><td>Drawdown</td><td class="num muted">—</td></tr>
+      {% endif %}
+      <tr><td>Killswitch threshold</td><td class="num">{{ '{:.1f}'.format(settings.MAX_DRAWDOWN_PCT * 100) }}%</td></tr>
+      <tr><td>Consecutive breaches</td><td class="num">{{ drawdown_state.consecutive_breach_count }}</td></tr>
+      <tr><td>In grace period</td><td>{{ 'yes' if drawdown_state.in_grace_period else 'no' }}</td></tr>
+      <tr><td>Killswitch latched</td>
+        <td>
+          {% if drawdown_state.killswitch_latched %}
+            <span class="killswitch-tripped">YES</span>
+          {% else %}
+            no
+          {% endif %}
+        </td>
+      </tr>
+    </table>
+  </article>
+
+  <article class="card">
+    <h2>Trade counts by status</h2>
+    {% if status_counts %}
+      <table class="kv">
+        {% for status, n in status_counts.items() %}
+          <tr><td>{{ status }}</td><td class="num">{{ n }}</td></tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">No trades yet — the trading loop hasn't written any rows.</p>
+    {% endif %}
+  </article>
+</section>
+
+{# ─────────────────────────────────────────────────────────────────── #}
+{# Open positions + today's P&L                                        #}
+{# ─────────────────────────────────────────────────────────────────── #}
+<section class="grid grid-2">
+  <article class="card">
+    <h2>Open positions
+      <span class="muted small">status=filled</span>
+    </h2>
+    {% if positions %}
+      <table class="wide">
+        <thead>
+          <tr><th>ID</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Fill $</th><th>Filled at</th><th>Strategy</th></tr>
+        </thead>
+        <tbody>
+          {% for p in positions %}
+            <tr>
+              <td>{{ p.id }}</td>
+              <td>{{ p.symbol }}</td>
+              <td class="side-{{ p.side }}">{{ p.side }}</td>
+              <td class="num">{{ p.quantity_shares or p.quantity_contracts or '—' }}</td>
+              <td class="num">{{ '${:,.2f}'.format(p.fill_price_usd) if p.fill_price_usd is not none else '—' }}</td>
+              <td class="muted small">{{ p.filled_at.strftime('%Y-%m-%d %H:%M:%SZ') if p.filled_at else '—' }}</td>
+              <td>{{ p.strategy_tag or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No open positions.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <h2>Today's realized P&amp;L
+      <span class="muted small">UTC midnight onwards</span>
+    </h2>
+    {% if pnl_today %}
+      <table class="wide">
+        <thead>
+          <tr><th>Symbol</th><th>Closed</th><th>P&amp;L (USD)</th></tr>
+        </thead>
+        <tbody>
+          {% for row in pnl_today %}
+            <tr>
+              <td>{{ row.symbol }}</td>
+              <td class="num">{{ row.closed_count }}</td>
+              <td class="num {{ 'pos' if row.realized_pnl_usd > 0 else 'neg' if row.realized_pnl_usd < 0 else '' }}">
+                {{ '${:,.2f}'.format(row.realized_pnl_usd) }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No closed trades today.</p>
+    {% endif %}
+  </article>
+</section>
+
+{# ─────────────────────────────────────────────────────────────────── #}
+{# Shadow-block summary + per-strategy stats                           #}
+{# ─────────────────────────────────────────────────────────────────── #}
+<section class="grid grid-2">
+  <article class="card">
+    <h2>Shadow-block reasons
+      <span class="muted small">why the cascade rejected candidates</span>
+    </h2>
+    {% if shadow_summary %}
+      <table class="wide">
+        <thead><tr><th>Reason</th><th>Count</th></tr></thead>
+        <tbody>
+          {% for row in shadow_summary %}
+            <tr>
+              <td>{{ row.reason or '(none)' }}</td>
+              <td class="num">{{ row.count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No shadow blocks recorded yet.</p>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <h2>Per-strategy stats
+      <span class="muted small">lifetime</span>
+    </h2>
+    {% if strategy_stats %}
+      <table class="wide">
+        <thead>
+          <tr><th>Strategy</th><th>Open</th><th>Closed</th><th>Shadow blocked</th><th>Realized P&amp;L</th></tr>
+        </thead>
+        <tbody>
+          {% for row in strategy_stats %}
+            <tr>
+              <td>{{ row.strategy_tag or '—' }}</td>
+              <td class="num">{{ row.open }}</td>
+              <td class="num">{{ row.closed }}</td>
+              <td class="num">{{ row.shadow_blocked }}</td>
+              <td class="num {{ 'pos' if row.realized_pnl_usd > 0 else 'neg' if row.realized_pnl_usd < 0 else '' }}">
+                {{ '${:,.2f}'.format(row.realized_pnl_usd) }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No strategy data yet.</p>
+    {% endif %}
+  </article>
+</section>
+
+{# ─────────────────────────────────────────────────────────────────── #}
+{# Recent trades — full audit row                                      #}
+{# ─────────────────────────────────────────────────────────────────── #}
+<section>
+  <article class="card">
+    <h2>Recent trades
+      <span class="muted small">last {{ trades|length }} rows, newest first</span>
+    </h2>
+    {% if trades %}
+      <table class="wide">
+        <thead>
+          <tr>
+            <th>ID</th><th>Created (UTC)</th><th>Symbol</th><th>Side</th>
+            <th>Status</th><th>Strategy</th>
+            <th>Entry $</th><th>Fill $</th><th>Exit $</th>
+            <th>P&amp;L</th><th>Shadow reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in trades %}
+            <tr>
+              <td>{{ t.id }}</td>
+              <td class="muted small">{{ t.created_at.strftime('%Y-%m-%d %H:%M:%SZ') }}</td>
+              <td>{{ t.symbol }}</td>
+              <td class="side-{{ t.side.value }}">{{ t.side.value }}</td>
+              <td class="status-{{ t.status.value }}">{{ t.status.value }}</td>
+              <td>{{ t.strategy_tag or '—' }}</td>
+              <td class="num">{{ '${:,.2f}'.format(t.entry_price_usd) if t.entry_price_usd is not none else '—' }}</td>
+              <td class="num">{{ '${:,.2f}'.format(t.fill_price_usd)  if t.fill_price_usd  is not none else '—' }}</td>
+              <td class="num">{{ '${:,.2f}'.format(t.exit_price_usd)  if t.exit_price_usd  is not none else '—' }}</td>
+              <td class="num {{ 'pos' if t.realized_pnl_usd and t.realized_pnl_usd > 0 else 'neg' if t.realized_pnl_usd and t.realized_pnl_usd < 0 else '' }}">
+                {{ '${:,.2f}'.format(t.realized_pnl_usd) if t.realized_pnl_usd is not none else '—' }}
+              </td>
+              <td class="muted small">{{ t.shadow_block_reason or '' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No trades in the audit log yet.</p>
+    {% endif %}
+  </article>
+</section>

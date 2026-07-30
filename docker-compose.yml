@@ -1,0 +1,33 @@
+# Postgres for the ETrader AutoTrader audit spine.
+#
+# Forensic justification
+# ----------------------
+# A dedicated container (separate from rotation_engine / market_predictor
+# instances on 5432/5433) isolates the trade audit log on its own
+# volume — required for forensic reconstruction. Port 5434 is chosen to
+# avoid colliding with the existing local Postgres containers.
+#
+# Credentials below are LOCAL DEV ONLY. Rotate before any production
+# deploy; production must override POSTGRES_PASSWORD via secrets store.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: etrader_autotrader_postgres
+    environment:
+      POSTGRES_USER: etrader
+      POSTGRES_PASSWORD: etrader_local_dev
+      POSTGRES_DB: etrader_autotrader
+    ports:
+      - "5434:5432"
+    volumes:
+      - etrader_autotrader_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etrader -d etrader_autotrader"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  etrader_autotrader_pgdata:

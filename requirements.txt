@@ -1,0 +1,30 @@
+# ETrader AutoTrader — runtime + test dependencies.
+#
+# Pinned to compatible-version ranges (not exact pins) so security
+# patches flow in. For production, regenerate with `pip freeze` into
+# a separate requirements.lock.txt to capture the resolved tree.
+
+# ── Web framework ──────────────────────────────────────────────────────
+fastapi>=0.115,<0.120
+uvicorn[standard]>=0.32,<0.40
+jinja2>=3.1,<4.0              # server-side templating for the dashboard UI
+
+# ── Persistence ────────────────────────────────────────────────────────
+SQLAlchemy[asyncio]>=2.0,<2.1
+psycopg[binary,pool]>=3.2,<4.0  # Postgres async driver (binary wheels, Python 3.14-ready)
+alembic>=1.13,<2.0
+
+# ── Config / validation ────────────────────────────────────────────────
+pydantic>=2.6,<3.0
+pydantic-settings>=2.2,<3.0
+
+# ── HTTP + OAuth ───────────────────────────────────────────────────────
+httpx>=0.27,<0.29
+Authlib>=1.3,<2.0             # AsyncOAuth1Client for E*TRADE signing
+
+# ── Bootstrap scripts ──────────────────────────────────────────────────
+python-dotenv>=1.0,<2.0       # scripts/etrade_auth.py + alembic/env.py
+
+# ── Tests ──────────────────────────────────────────────────────────────
+pytest>=8.0,<9.0
+pytest-asyncio>=0.23,<2.0
