@@ -7,7 +7,7 @@ On each cycle:
   1. Fetch a list of TradeCandidate objects from a CandidateSource.
   2. Snapshot account balance and current positions from the broker.
   3. Run each candidate through the pre-trade cascade. Two rejection
-     classes (Section 5.5 / Prompt 3 review):
+     classes:
        - DATA-QUALITY drops (bad_quote, bad_spread, stale_quote,
          processing_error) — broken inputs, NOT counterfactuals.
          Counter only; no DB row.
@@ -570,7 +570,7 @@ class AutoTrader:
     ) -> bool:
         """Returns True iff the candidate survived every check.
 
-        Two rejection classes (Section 5.5 / Prompt 3 review):
+        Two rejection classes:
           - Data-quality (counter only):  stats.drop(reason)
           - Risk / state  (counter + shadow row):  await _drop_risk(...)
         """
@@ -635,8 +635,7 @@ class AutoTrader:
             return False
 
         # 7. No double-down: if we already hold the symbol, block.
-        #    (Long/short distinction not yet enforced — Phase 1 posture
-        #    per Prompt 3 review.)
+        #    (Long/short distinction not yet enforced.)
         if any(p.symbol == c.symbol for p in positions):
             await self._drop_risk(c, stats, self.DROP_ALREADY_IN_POSITION)
             return False

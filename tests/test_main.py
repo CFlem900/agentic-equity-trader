@@ -51,9 +51,9 @@ def smoke_app(monkeypatch, _provisioned_test_database, test_database_url):
     the lifespan boots. No per-test TRUNCATE — this is a wiring test
     that tolerates whatever rows the prior tests left behind."""
 
-    # 1. Set the env Settings requires. As of Prompt 11,
-    #    ACCESS_TOKEN/SECRET/ACCOUNT_ID_KEY are required fields — so
-    #    they MUST be set rather than wiped.
+    # 1. Set the env Settings requires in E*TRADE mode —
+    #    ACCESS_TOKEN/SECRET/ACCOUNT_ID_KEY must be set rather than
+    #    wiped, or Settings' credential validator fails the boot.
     monkeypatch.setenv("ETRADE_CONSUMER_KEY", "smoke_test_key")
     monkeypatch.setenv("ETRADE_CONSUMER_SECRET", "smoke_test_secret")
     monkeypatch.setenv("ETRADE_ACCESS_TOKEN", "smoke_test_access_token")

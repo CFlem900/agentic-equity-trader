@@ -33,7 +33,7 @@ Thumbs.db
 # Logs
 *.log
 
-# ── Public-release additions (2026-07-30 sanitization) ──────────────
+# ── Additional exclusions ─────────────────────────────────────────────
 *.parquet
 *.joblib
 server_log*.txt

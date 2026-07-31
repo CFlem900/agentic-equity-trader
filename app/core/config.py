@@ -16,7 +16,7 @@ from __future__ import annotations
 from decimal import Decimal
 from functools import lru_cache
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -43,12 +43,17 @@ class Settings(BaseSettings):
     #        be committed to git or written to logs. `SecretStr` masks the
     #        value in any `repr()`/traceback; access the raw string only at
     #        the OAuth signing boundary via `.get_secret_value()`.
-    ETRADE_CONSUMER_KEY: SecretStr = Field(
-        ...,
+    # Optionality:  Required whenever the E*TRADE client is in play; the
+    #        paper-broker path (USE_PAPER_BROKER=True) never constructs
+    #        EtradeClient, so credential-free demo boots are permitted
+    #        there. The model validator at the bottom of this class
+    #        enforces the pairing loudly at startup.
+    ETRADE_CONSUMER_KEY: SecretStr | None = Field(
+        default=None,
         description="E*TRADE OAuth 1.0a consumer key for this application.",
     )
-    ETRADE_CONSUMER_SECRET: SecretStr = Field(
-        ...,
+    ETRADE_CONSUMER_SECRET: SecretStr | None = Field(
+        default=None,
         description="E*TRADE OAuth 1.0a consumer secret. Pairs with ETRADE_CONSUMER_KEY.",
     )
 
@@ -67,15 +72,15 @@ class Settings(BaseSettings):
     #        (not optional) so misconfigured deploys fail loud at boot
     #        rather than silently running against an unauthenticated
     #        client all day.
-    ETRADE_ACCESS_TOKEN: SecretStr = Field(
-        ...,
+    ETRADE_ACCESS_TOKEN: SecretStr | None = Field(
+        default=None,
         description=(
             "E*TRADE OAuth 1.0a access token for the trading day. "
             "Minted by scripts/etrade_auth.py."
         ),
     )
-    ETRADE_ACCESS_SECRET: SecretStr = Field(
-        ...,
+    ETRADE_ACCESS_SECRET: SecretStr | None = Field(
+        default=None,
         description=(
             "E*TRADE OAuth 1.0a access token secret. Pairs with "
             "ETRADE_ACCESS_TOKEN."
@@ -180,7 +185,7 @@ class Settings(BaseSettings):
     #        MUST point at a Postgres instance with backups. The resolved
     #        URL (with credentials redacted) is logged at session start.
     DATABASE_URL: str = Field(
-        default="sqlite+aiosqlite:///./etrader_autotrader.db",
+        default="postgresql+psycopg://etrader:etrader_local_dev@localhost:5434/etrader_autotrader",
         description="Async SQLAlchemy database URL. Must use an async-capable driver.",
     )
 
@@ -196,12 +201,11 @@ class Settings(BaseSettings):
     #        in env makes session-start logging show explicitly which
     #        account the process trades against — eliminates "wrong
     #        account" mistakes during operator handoff.
-    # Required:  Was optional in Prompt 7 to let the lifespan boot before
-    #        OAuth bootstrap. Now that the bootstrap CLI exists and the
-    #        access tokens are also required, there's no defensible
-    #        boot-without-account path; missing this fails loud at boot.
-    ETRADE_ACCOUNT_ID_KEY: str = Field(
-        ...,
+    # Optionality:  Required in E*TRADE mode (enforced by the model
+    #        validator at the bottom of this class); the paper-broker
+    #        path never touches an account and may boot without it.
+    ETRADE_ACCOUNT_ID_KEY: str | None = Field(
+        default=None,
         description=(
             "E*TRADE accountIdKey for the account to trade. Discovered "
             "via scripts/etrade_auth.py at OAuth bootstrap time."
@@ -392,6 +396,35 @@ class Settings(BaseSettings):
             "explicitly."
         ),
     )
+
+    @model_validator(mode="after")
+    def _require_etrade_credentials_unless_paper(self) -> "Settings":
+        """Fail loud at boot if the E*TRADE path is selected without creds.
+
+        The paper broker never touches E*TRADE, so credential-free boots
+        are permitted there; every other configuration must supply the
+        full OAuth credential set or the process refuses to start.
+        """
+        if not self.USE_PAPER_BROKER:
+            missing = [
+                name
+                for name in (
+                    "ETRADE_CONSUMER_KEY",
+                    "ETRADE_CONSUMER_SECRET",
+                    "ETRADE_ACCESS_TOKEN",
+                    "ETRADE_ACCESS_SECRET",
+                    "ETRADE_ACCOUNT_ID_KEY",
+                )
+                if getattr(self, name) is None
+            ]
+            if missing:
+                raise ValueError(
+                    "USE_PAPER_BROKER is False (E*TRADE mode) but these "
+                    f"credentials are unset: {', '.join(missing)}. Either "
+                    "supply them in .env (see .env.example) or set "
+                    "USE_PAPER_BROKER=true for a credential-free demo run."
+                )
+        return self
 
 
 @lru_cache(maxsize=1)

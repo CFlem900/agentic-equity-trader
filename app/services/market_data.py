@@ -20,7 +20,7 @@ This service sits between strategies and the broker. It provides:
      ("followers") await the leader's future. Failures propagate to all
      waiters; cancellation propagates too.
 
-  3. Vintage verification — Section 8.7 of the build briefing: log a
+  3. Vintage verification: log a
      WARNING (exactly once per symbol) when E*TRADE returns DELAYED data,
      so operators see the alpha-bleed condition without log spam.
 

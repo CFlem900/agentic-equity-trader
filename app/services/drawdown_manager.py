@@ -9,7 +9,7 @@ read as $0, real-time NAV calculations lag intraday flows. A naive
 will fire on every transient zero from the broker, force manual re-arming,
 and destroy the audit-clean operational posture.
 
-This module implements the four required defenses (Prompt 4 spec):
+This module implements four defenses:
 
   1. Multi-sample confirmation — the killswitch only latches after
      `required_consecutive_breaches` cycles below the threshold IN A ROW.

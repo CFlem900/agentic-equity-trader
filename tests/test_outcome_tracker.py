@@ -4,7 +4,7 @@ OutcomeTracker tests — aggregation correctness + empty-cohort sentinel.
 The SQLAlchemy 2.0 `case` syntax behaves slightly differently across
 dialects; a malformed aggregation will silently zero everything out and
 poison every cohort decision the cascade ever makes. These tests run
-the real query against an in-memory SQLite database with hand-seeded
+the real query against the test database with hand-seeded
 trades so the rollup math is verified end-to-end.
 
 Two cohorts seeded:

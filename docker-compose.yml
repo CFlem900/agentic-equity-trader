@@ -2,10 +2,9 @@
 #
 # Forensic justification
 # ----------------------
-# A dedicated container (separate from rotation_engine / market_predictor
-# instances on 5432/5433) isolates the trade audit log on its own
-# volume — required for forensic reconstruction. Port 5434 is chosen to
-# avoid colliding with the existing local Postgres containers.
+# A dedicated container isolates the trade audit log on its own
+# volume — required for forensic reconstruction. Port 5434 avoids
+# colliding with a default local Postgres on 5432.
 #
 # Credentials below are LOCAL DEV ONLY. Rotate before any production
 # deploy; production must override POSTGRES_PASSWORD via secrets store.

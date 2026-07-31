@@ -27,4 +27,4 @@ python-dotenv>=1.0,<2.0       # scripts/etrade_auth.py + alembic/env.py
 
 # ── Tests ──────────────────────────────────────────────────────────────
 pytest>=8.0,<9.0
-pytest-asyncio>=0.23,<2.0
+pytest-asyncio>=0.23,<0.25

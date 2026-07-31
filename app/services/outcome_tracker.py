@@ -1,8 +1,8 @@
 """
 OutcomeTracker — empirical win-rate / ROI / sample-size cache per cohort.
 
-Section 7.7 of the build briefing
----------------------------------
+Design
+------
 Strategies don't promote themselves to size up; the OUTCOME does. Every
 five minutes (configurable) this service rolls up CLOSED trades from
 the audit log, groups them by (strategy_tag, security_type, side), and

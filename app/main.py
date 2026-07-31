@@ -1,8 +1,8 @@
 """
 Application root — assembles all services into a running FastAPI app.
 
-Initialization order (Section 10.3 of the E*TRADE build briefing)
------------------------------------------------------------------
+Initialization order
+--------------------
   1. Settings
   2. Async DB engine + sessionmaker (mkdir parent for SQLite path)
   3. OutcomeTracker (DB-only; no broker dep)
@@ -22,8 +22,8 @@ Initialization order (Section 10.3 of the E*TRADE build briefing)
        - bankroll_sweep_loop (in-module — daily equity snapshots)
      Plus synthetic_fill_loop in sandbox mode.
 
-Drawdown wiring (Prompt 10)
----------------------------
+Drawdown wiring
+---------------
 Rather than passing drawdown_manager into AutoTrader, this lifespan
 owns a `drawdown_monitor_loop` task that polls broker.get_balance()
 every 60 s, feeds the result to drawdown.update_peak_equity(), and
@@ -141,7 +141,7 @@ def _ensure_sqlite_data_directory(database_url: str) -> None:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# drawdown_monitor_loop — the wrapper hook (Prompt 10)
+# drawdown_monitor_loop — the wrapper hook
 # ──────────────────────────────────────────────────────────────────────────
 async def drawdown_monitor_loop(
     *,
@@ -156,7 +156,7 @@ async def drawdown_monitor_loop(
     request AutoTrader.stop() on killswitch latch.
 
     Lives in main.py rather than inside AutoTrader so the AutoTrader
-    stays drawdown-agnostic (Prompt 10's wrapper-hook directive) and
+    stays drawdown-agnostic and
     the monitor can be swapped for a different drawdown source without
     touching the cascade.
 
@@ -564,10 +564,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         exit_aggregator = ExitAggregator(strategies=[bracket_exit])
 
         # ── Step 9: AutoTrader ─────────────────────────────────────────
-        # NOTE: drawdown_manager is NOT injected here per Prompt 10's
-        # wrapper-hook directive. The drawdown_monitor_loop below polls
-        # equity externally and signals AutoTrader.request_stop() on a
-        # killswitch latch. pdt_checker IS injected — kept from Prompt 5.
+        # NOTE: drawdown_manager is deliberately NOT injected here — the
+        # drawdown_monitor_loop below polls equity externally and signals
+        # AutoTrader.request_stop() on a killswitch latch, keeping the
+        # cascade drawdown-agnostic. pdt_checker IS injected.
         autotrader = AutoTrader(
             settings=settings,
             broker=broker,

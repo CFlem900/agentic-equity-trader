@@ -1,9 +1,11 @@
-# AGENTS.md — ETrader AutoTrader
+# ETrader AutoTrader — Architecture & Conventions
 
-> Context document optimized for LLM (Gemini, Claude, GPT) consumption.
-> Audience: a language model assisting a human developer with this
-> codebase. Read this once before suggesting changes. Every section is
-> self-contained; jump to the part the task needs.
+> The deep-dive reference for this codebase: architecture, repository
+> layout, load-bearing conventions, and the reasoning behind each
+> invariant. Start with the [README](README.md) for the overview and
+> quickstart; read this before making non-trivial changes. It doubles
+> as context for AI coding assistants — hence the filename. Every
+> section is self-contained; jump to the part the task needs.
 
 ---
 
@@ -81,11 +83,13 @@ ETrader_AutoTrader/
 │   ├── core/
 │   │   └── config.py                 # Settings (Pydantic BaseSettings)
 │   ├── models/
-│   │   └── trades.py                 # SQLAlchemy ORM, the trades table
+│   │   ├── trades.py                 # SQLAlchemy ORM, the trades table
+│   │   └── bankroll.py               # Bankroll snapshot ORM
 │   ├── services/
 │   │   ├── broker_protocol.py        # Balance, Quote, OrderRequest,
 │   │   │                             # OrderResult, BrokerInterface
 │   │   ├── etrade_client.py          # E*TRADE OAuth + HTTP client
+│   │   ├── paper_broker.py           # Credential-free broker (Yahoo quotes)
 │   │   ├── market_data.py            # Quote caching/validation layer
 │   │   ├── auto_trader.py            # Cascade + entry + exit
 │   │   ├── drawdown_manager.py       # Killswitch with phantom-trip defenses
@@ -95,6 +99,8 @@ ETrader_AutoTrader/
 │   ├── strategies/
 │   │   ├── base.py                   # StrategyInterface + StrategyAggregator
 │   │   ├── baseline_momentum.py      # Phase 1 entry strategy
+│   │   ├── predictive_ml.py          # Pluggable ML strategy scaffold
+│   │   ├── _sizing.py                # Shared position-sizing helpers
 │   │   ├── exit_base.py              # ExitStrategyInterface + ExitAggregator
 │   │   └── bracket_exit.py           # Stop/target/time exit strategy
 │   ├── web/
@@ -108,7 +114,7 @@ ETrader_AutoTrader/
 │       └── vendor/htmx.min.js        # Bundled HTMX 2.0.4
 ├── alembic/
 │   ├── env.py                        # Async-aware alembic env
-│   └── versions/                     # Migrations 0001_*, 0002_*
+│   └── versions/                     # Migrations 0001_*, 0002_*, 0003_*
 ├── alembic.ini
 ├── scripts/
 │   └── etrade_auth.py                # Interactive OAuth 1.0a handshake
