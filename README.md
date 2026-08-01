@@ -1,5 +1,7 @@
 # Agentic Equity Trader
 
+[![CI](https://github.com/CFlem900/agentic-equity-trader/actions/workflows/ci.yml/badge.svg)](https://github.com/CFlem900/agentic-equity-trader/actions/workflows/ci.yml)
+
 A single-user autonomous equity-trading system that connects to E\*TRADE via OAuth 1.0a, runs a configurable multi-stage strategy cascade every ~60 seconds, and persists **every decision** — intent, shadow block, fill, exit, realized P&L — to a Postgres audit log. Designed so that any trade (or refusal to trade) can be reconstructed after the fact.
 
 > **Disclaimer:** personal research project, published as a portfolio piece — educational use only, not investment advice, use at your own risk. Not affiliated with or endorsed by E\*TRADE; the name refers only to the brokerage API it integrates with. No credentials are included, the live-trading kill-switch defaults to off, and the git history was squashed during sanitization of the private working repo.
